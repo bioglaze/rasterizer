@@ -413,8 +413,11 @@ void renderMesh( Mesh* mesh, Matrix44* localToClip, int pitch, int* texture, int
         cv2.v = mesh->uvs[ mesh->faces[ f ].c ].v;
 
         uint64_t startTime = SDL_GetPerformanceCounter();
+#ifdef ARCH_X64
         uint64_t startCycles = __rdtsc();
-        
+#else
+        uint64_t startCycles = 0;
+#endif        
         // Unoptimized:
         /*if (isBackface( cv0.x, cv0.y, cv1.x, cv1.y, cv2.x, cv2.y))
         {
@@ -445,7 +448,11 @@ void renderMesh( Mesh* mesh, Matrix44* localToClip, int pitch, int* texture, int
         double elapsedTime = (double)((currTime - startTime) / (double)(SDL_GetPerformanceFrequency()));
 
         accumTriangleTime += elapsedTime;
+#ifdef ARCH_X64
         accumCycles += __rdtsc() - startCycles;
+#else
+
+#endif
     }
 
     /*for (int i = 0; i < mesh->faceCount; ++i)

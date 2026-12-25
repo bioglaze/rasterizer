@@ -227,14 +227,18 @@ int main( int argc, char** argv )
             Matrix44 rotation;
             makeRotationXYZ( angleDeg, angleDeg, angleDeg, &rotation );
 
-            multiplySIMD( &rotation, &meshLocalToWorld, &meshLocalToWorld );
-        
             Matrix44 localToView;
-            multiplySIMD( &meshLocalToWorld, &worldToView, &localToView );
-
             Matrix44 localToClip;
-            multiplySIMD( &localToView, &projMat, &localToClip );
 
+#ifdef ARCH_X64
+            multiplySIMD( &rotation, &meshLocalToWorld, &meshLocalToWorld );        
+            multiplySIMD( &meshLocalToWorld, &worldToView, &localToView );
+            multiplySIMD( &localToView, &projMat, &localToClip );
+#else
+            multiply( &rotation, &meshLocalToWorld, &meshLocalToWorld );        
+            multiply( &meshLocalToWorld, &worldToView, &localToView );
+            multiply( &localToView, &projMat, &localToClip );            
+#endif
             angleDeg += 0.5f;
 
             Vec3 meshAabbWorld[ 8 ];
