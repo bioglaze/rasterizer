@@ -119,6 +119,20 @@ void transformPoint( Vec3 point, const Matrix44* mat, Vec3* out )
     out->z = tmp.z;
 }
 
+void transformPoint4( Vec4 point, const Matrix44* mat, Vec4* out )
+{
+    Vec4 tmp;
+    tmp.x = mat->m[ 0 ] * point.x + mat->m[ 4 ] * point.y + mat->m[ 8 ] * point.z + mat->m[ 12 ];
+    tmp.y = mat->m[ 1 ] * point.x + mat->m[ 5 ] * point.y + mat->m[ 9 ] * point.z + mat->m[ 13 ];
+    tmp.z = mat->m[ 2 ] * point.x + mat->m[ 6 ] * point.y + mat->m[ 10 ] * point.z + mat->m[ 14 ];
+    tmp.w = mat->m[ 3 ] * point.x + mat->m[ 7 ] * point.y + mat->m[ 11 ] * point.z + mat->m[ 15 ];
+
+    out->x = tmp.x;
+    out->y = tmp.y;
+    out->z = tmp.z;
+    out->w = tmp.w;
+}
+
 #ifdef ARCH_X64
 void multiplySIMD( const Matrix44* ma, const Matrix44* mb, Matrix44* out )
 {
@@ -195,12 +209,18 @@ void multiplySIMD( const Matrix44* ma, const Matrix44* mb, Matrix44* out )
 
 Vec3 localToRaster( Vec3 v, const Matrix44* localToClip )
 {
-    Vec3 vertexNDC;
-    transformPoint( v, localToClip, &vertexNDC );
-
+    Vec4 vertexNDC;
+    Vec4 v4;
+    v4.x = v.x;
+    v4.y = v.y;
+    v4.z = v.z;
+    v4.w = 1;
+    transformPoint4( v4, localToClip, &vertexNDC );
+    //printf( "w: %f\n", vertexNDC.w );
+    
     Vec3 output;
-    output.x = WIDTH * 0.5f + vertexNDC.x * WIDTH  * 0.5f / vertexNDC.z;
-    output.y = HEIGHT * 0.5f + vertexNDC.y * HEIGHT * 0.5f / vertexNDC.z;
+    output.x = WIDTH * 0.5f + vertexNDC.x * WIDTH  * 0.5f / vertexNDC.w;
+    output.y = HEIGHT * 0.5f + vertexNDC.y * HEIGHT * 0.5f / vertexNDC.w;
     output.z = vertexNDC.z;
 
     return output;
