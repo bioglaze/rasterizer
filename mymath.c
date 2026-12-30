@@ -127,12 +127,12 @@ void multiplySIMD( const Matrix44* ma, const Matrix44* mb, Matrix44* out )
 #else
     alignas( 16 ) float result[ 16 ];
 #endif
-    Matrix44 matA;
+    alignas( 16 ) Matrix44 matA;
     for (int i = 0; i < 16; ++i)
     {
         matA.m[ i ] = ma->m[ i ];
     }
-    Matrix44 matB;
+    alignas( 16 ) Matrix44 matB;
     for (int i = 0; i < 16; ++i)
     {
         matB.m[ i ] = mb->m[ i ];
@@ -218,14 +218,12 @@ float toSRGB( float f )
         f = 0;
     }
 
-    float s = f * 12.92f;
-
-    if (s > 0.0031308f)
+    if (f > 0.0031308f)
     {
-        s = 1.055f * powf( f, 1 / 2.4f ) - 0.055f;
+        f = 1.055f * powf( f, 1 / 2.4f ) - 0.055f;
     }
 
-    return s;
+    return f * 12.92f;
 }
 
 // http://entropymine.com/imageworsener/srgbformula/
