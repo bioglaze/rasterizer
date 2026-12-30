@@ -63,13 +63,18 @@ int* loadBMP( const char* path, int* outWidth, int* outHeight )
     *outHeight = info.height;
 
     int* outPixels = malloc( info.width * info.height * 4 );
-    char* imageData = malloc( info.width * info.height * info.bits / 8 );
+    unsigned char* imageData = malloc( info.width * info.height * info.bits / 8 );
+    fseek( file, header.offset, SEEK_SET );
     fread( imageData, 1, info.width * info.height * info.bits / 8, file );
 
     int j = 0;
     for (int i = 0; i < info.width * info.height; ++i)
     {
-        outPixels[ j + 0 ] = imageData[ i * 3 ];
+        unsigned red   = imageData[ i * 3 + 0 ];
+        unsigned green = imageData[ i * 3 + 1 ];
+        unsigned blue  = imageData[ i * 3 + 2 ];
+        
+        outPixels[ j ] = red | (green << 8) | (blue << 16);
         ++j;
     }
 
