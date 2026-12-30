@@ -381,6 +381,14 @@ void renderMesh( Mesh* mesh, Matrix44* localToClip, int pitch, int* texture, int
     
     //int positionCount[ 32 ] = { 0 };
 
+    uint64_t startTime = SDL_GetPerformanceCounter();
+#ifdef ARCH_X64
+    uint64_t startCycles = __rdtsc();
+#else
+    uint64_t startCycles = 0;
+#endif        
+    uint64_t currTime = SDL_GetPerformanceCounter();
+
     for (unsigned f = 0; f < mesh->faceCount; ++f)
     {
         Vertex cv0;
@@ -412,12 +420,6 @@ void renderMesh( Mesh* mesh, Matrix44* localToClip, int pitch, int* texture, int
         cv2.u = mesh->uvs[ mesh->faces[ f ].c ].u;
         cv2.v = mesh->uvs[ mesh->faces[ f ].c ].v;
 
-        uint64_t startTime = SDL_GetPerformanceCounter();
-#ifdef ARCH_X64
-        uint64_t startCycles = __rdtsc();
-#else
-        uint64_t startCycles = 0;
-#endif        
         // Unoptimized:
         /*if (isBackface( cv0.x, cv0.y, cv1.x, cv1.y, cv2.x, cv2.y))
         {
@@ -443,22 +445,22 @@ void renderMesh( Mesh* mesh, Matrix44* localToClip, int pitch, int* texture, int
             
             ++renderedTriangleCount;
         }
+    }
 
-        uint64_t currTime = SDL_GetPerformanceCounter();
-        double elapsedTime = (double)((currTime - startTime) / (double)(SDL_GetPerformanceFrequency()));
+    double elapsedTime = (double)((currTime - startTime) / (double)(SDL_GetPerformanceFrequency()));
 
-        accumTriangleTime += elapsedTime;
+    accumTriangleTime += elapsedTime;
 #ifdef ARCH_X64
-        accumCycles += __rdtsc() - startCycles;
+    accumCycles += __rdtsc() - startCycles;
 #else
 
 #endif
-    }
+
+    //printf( "One mesh's triangle rendering time: %f seconds, %u cycles. Rendered triangle count: %d\n", accumTriangleTime, (unsigned)accumCycles, renderedTriangleCount );
 
     /*for (int i = 0; i < mesh->faceCount; ++i)
     {
         printf( "position %d hit rate: %d\n", i, positionCount[ i ] );
     }*/
 
-    //printf( "One mesh's triangle rendering time: %f seconds, %llu cycles. Rendered triangle count: %d\n", accumTriangleTime, accumCycles, renderedTriangleCount );
 }
