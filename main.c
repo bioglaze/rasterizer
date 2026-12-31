@@ -2,7 +2,7 @@
 // PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
 
 // Author: Timo Wiren
-// Modified: 2024-12-01
+// Modified: 2026-12-31
 //
 // Tested and profiled on MacBook Pro 2010, Intel Core 2 Duo P8600, 2.4 GHz, 3 MiB L2 cache, 1066 MHz FSB. Compiled using GCC 9.3.0.
 //
@@ -18,7 +18,6 @@
 // TODO:
 // 4x3 matrices for non-projective stuff or mul(float4(v.xyz,1.0f),m) -> v.x*m[0]+(v.y*m[1]+(v.z*m[2]+m[3]));
 // Frustum culling
-// ARM support
 // Verify that min() and max() are branchless
 // vectorcall
 // MAD
@@ -93,7 +92,7 @@ int main( int argc, char** argv )
     int* backBuf = malloc( WIDTH * HEIGHT * 4 );
     int pitch = 0;
 
-    Mesh cube[ 2 ];
+    Mesh cube[ 10 ];
     int cubeMeshCount = 1;
     loadObj( "cube.obj", &cube[ 0 ], &cubeMeshCount );
     
@@ -130,15 +129,7 @@ int main( int argc, char** argv )
 
         while (SDL_PollEvent( &e ))
         {
-            if (e.type == SDL_QUIT)
-            {
-                free( checkerTex );
-                free( zBuf );
-                free( backBuf );
-                return 0;
-            }
-
-            if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)
+            if (e.type == SDL_QUIT || (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE))
             {
                 free( cube[ 0 ].positions );
                 free( cube[ 0 ].normals );
@@ -148,6 +139,7 @@ int main( int argc, char** argv )
                 free( checkerTex );
                 free( zBuf );
                 free( backBuf );
+
                 return 0;
             }
 
@@ -290,9 +282,6 @@ int main( int argc, char** argv )
         uint32_t endTime = SDL_GetTicks();
         deltaTime = (endTime - startTime) / 1000.0;
     }
-
-    free( backBuf );
-    free( checkerTex );
 
     return 0;
 }
