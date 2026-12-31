@@ -52,10 +52,10 @@ void makeLookat( Vec3 eye, Vec3 center, Matrix44* mat )
     Vec3 xAxis = normalized( cross( up, zAxis ) );
     Vec3 yAxis = normalized( cross( zAxis, xAxis ) );
 
-    mat->m[ 0 ] = xAxis.x; mat->m[ 1 ] = xAxis.y; mat->m[ 2 ] = xAxis.z; mat->m[ 3 ] = -dot( xAxis, eye );
-    mat->m[ 4 ] = yAxis.x; mat->m[ 5 ] = yAxis.y; mat->m[ 6 ] = yAxis.z; mat->m[ 7 ] = -dot( yAxis, eye );
-    mat->m[ 8 ] = zAxis.x; mat->m[ 9 ] = zAxis.y; mat->m[ 10 ] = zAxis.z; mat->m[ 11 ] = -dot( zAxis, eye );
-    mat->m[ 12 ] = 0; mat->m[ 13 ] = 0; mat->m[ 14 ] = 0; mat->m[ 15 ] = 1;
+    mat->m[ 0 ] = xAxis.x; mat->m[ 1 ] = xAxis.y; mat->m[ 2 ] = xAxis.z; mat->m[ 3 ] = 0;
+    mat->m[ 4 ] = yAxis.x; mat->m[ 5 ] = yAxis.y; mat->m[ 6 ] = yAxis.z; mat->m[ 7 ] = 0;
+    mat->m[ 8 ] = zAxis.x; mat->m[ 9 ] = zAxis.y; mat->m[ 10 ] = zAxis.z; mat->m[ 11 ] = 0;
+    mat->m[ 12 ] = -dot( xAxis, eye ); mat->m[ 13 ] = -dot( yAxis, eye ); mat->m[ 14 ] = -dot( zAxis, eye ); mat->m[ 15 ] = 1;
 }
 
 void makeRotationXYZ( float xDeg, float yDeg, float zDeg, Matrix44* outMat )
