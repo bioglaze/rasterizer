@@ -1,6 +1,3 @@
-// This is an independent project of an individual developer. Dear PVS-Studio, please check it.
-// PVS-Studio Static Code Analyzer for C, C++, C#, and Java: http://www.viva64.com
-
 typedef struct
 {
     unsigned posInd[ 3 ];
@@ -51,17 +48,22 @@ OBJMesh* initMeshArrays( FILE* file )
         char input[ 255 ];
         sscanf( line, "%254s", input );
 
-        if (strstr( input, "vn" ))
+        if (sscanf( line, "%254s", input ) != 1 || input[ 0 ] == '#')
+        {
+            continue;
+        }
+
+        if (strcmp( input, "vn" ) == 0)
         {
             ++normalCount;
             ++totalNormalCount;
         }
-        else if (strstr( input, "vt" ))
+        else if (strcmp( input, "vt" ) == 0)
         {
             ++uvCount;
             ++totalUVCount;
         }
-        else if (strchr( input, 'f' ))
+        else if (strcmp( input, "f" ) == 0)
         {
             ++faceCount;
         }
@@ -76,13 +78,13 @@ OBJMesh* initMeshArrays( FILE* file )
                 printf( "Warning: The file contains smoothing groups. They are not supported by the converter.\n" );
             }
         }
-        else if (strchr( input, 'v' ))
+        else if (strcmp( input, "v" ) == 0)
         {
             ++positionCount;
             ++totalPositionCount;
         }
 
-        if (strchr( input, 'o' ) != 0 || strchr( input, 'g' ) != 0)
+        if (strcmp( input, "o" ) == 0 || strcmp( input, "g" ) == 0)
         {
             if (meshCount != 0)
             {
@@ -111,6 +113,11 @@ OBJMesh* initMeshArrays( FILE* file )
         }
     }
 
+    if (meshCount == 0)
+    {
+        meshCount = 1;
+    }
+
     // Last mesh
     meshes[ meshCount - 1 ].faceCount = faceCount;
     meshes[ meshCount - 1 ].positionCount = positionCount;
@@ -133,14 +140,24 @@ OBJMesh* initMeshArrays( FILE* file )
         char input[ 255 ];
         sscanf( line, "%254s", input );
 
-        if (strstr( input, "vn" ))
+        if (strcmp( input, "vn" ) == 0)
         {
+            if (meshIndex == -1)
+            {
+                meshIndex = 0;
+            }
+
             Vec3* normal = &meshes[ meshIndex ].normals[ normalIndex ];
             sscanf( line, "%254s %f %f %f", input, &normal->x, &normal->y, &normal->z );
             ++normalIndex;
         }
-        else if (strstr( input, "vt" ))
+        else if (strcmp( input, "vt" ) == 0)
         {
+            if (meshIndex == -1)
+            {
+                meshIndex = 0;
+            }
+
             float u, v;
             sscanf( line, "%254s %f %f", input, &u, &v );
             v = 1 - v;
@@ -148,8 +165,13 @@ OBJMesh* initMeshArrays( FILE* file )
             meshes[ meshIndex ].uvs[ uvIndex ].v = v;
             ++uvIndex;
         }
-        else if (strstr( input, "v" ))
+        else if (strcmp( input, "v" ) == 0)
         {
+            if (meshIndex == -1)
+            {
+                meshIndex = 0;
+            }
+
             Vec3* pos = &meshes[ meshIndex ].positions[ positionIndex ];
             sscanf( line, "%254s %f %f %f", input, &pos->x, &pos->y, &pos->z );
             ++positionIndex;
@@ -346,13 +368,23 @@ void loadObj( const char* path, Mesh* outMeshes, int* outMeshCount )
         char input[ 255 ] = { 0 };
         sscanf( line, "%254s", input );
 
+        if (sscanf( line, "%254s", input ) != 1 || input[ 0 ] == '#')
+        {
+            continue;
+        }
+
         if (strcmp( input, "o" ) == 0 || strcmp( input, "g" ) == 0)
         {
             ++meshCount;
             faceIndex = 0;
         }
-        else if (strstr( input, "f" ))
+        else if (strcmp( input, "f" ) == 0)
         {
+            if (meshCount == 0)
+            {
+                meshCount = 1;
+            }
+
             OBJFace* face = &meshes[ meshCount - 1 ].faces[ faceIndex ];
             sscanf( line, "%254s %u/%u/%u %u/%u/%u %u/%u/%u", input, &face->posInd[ 0 ], &face->uvInd[ 0 ], &face->normInd[ 0 ],
                     &face->posInd[ 1 ], &face->uvInd[ 1 ], &face->normInd[ 1 ], &face->posInd[ 2 ], &face->uvInd[ 2 ], &face->normInd[ 2 ] );
