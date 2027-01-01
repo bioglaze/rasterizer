@@ -46,7 +46,6 @@ OBJMesh* initMeshArrays( FILE* file )
     while (fgets( line, 255, file ) != NULL)
     {
         char input[ 255 ];
-        sscanf( line, "%254s", input );
 
         if (sscanf( line, "%254s", input ) != 1 || input[ 0 ] == '#')
         {
